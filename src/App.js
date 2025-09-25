@@ -1,7 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { initializeApp } from 'firebase/app';
-import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import React, { useState } from 'react';
 import { tarotCardsData } from './data/tarotCardsData';
 import { tarotPatternsData } from './data/tarotPatternsData';
 import './App.css';
@@ -114,14 +111,14 @@ function App() {
 
       const payload = { contents: chatHistory };
       // Use environment variable for API key - this is managed securely by Replit integrations
-      const apiKey = process.env.REACT_APP_GEMINI_API_KEY || "";
+      const apiKey = process.env.REACT_APP_GEMINI_API_KEY || process.env.GEMINI_API_KEY || "";
       if (!apiKey) {
         showMessage("API key not configured. Please contact support.");
         setLoading(false);
         return;
       }
       
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
 
       let response;
       let retryCount = 0;
@@ -161,14 +158,40 @@ function App() {
       if (text) {
         const rawIdentified = text.split(',').map(s => s.trim()).filter(s => s !== '');
         const validIdentifiedCards = rawIdentified.map(item => {
-          const match = item.match(/(.+)\s*\((Upright|Reversed)\)/i);
+          // Try to match "Name (Orientation)" format first
+          let match = item.match(/(.+)\s*\((Upright|Reversed)\)/i);
+          let name, orientation;
+          
           if (match && match.length === 3) {
-            const name = match[1].trim();
-            const orientation = match[2].toLowerCase() === 'upright' ? 'Upright' : 'Reversed';
-            if (tarotCardsData[name]) {
-              return { name, orientation };
-            }
+            name = match[1].trim();
+            orientation = match[2].toLowerCase() === 'upright' ? 'Upright' : 'Reversed';
+          } else {
+            // If no orientation specified, default to Upright and use the whole string as name
+            name = item.trim();
+            orientation = 'Upright';
           }
+          
+          // Clean up common variations in card names
+          name = name.replace(/^The\s+/i, 'The '); // Standardize "The" prefix
+          name = name.replace(/\s+/g, ' '); // Remove extra spaces
+          
+          // Check if we have this card in our data
+          if (tarotCardsData[name]) {
+            return { name, orientation };
+          }
+          
+          // Try without "The" prefix for Major Arcana
+          const nameWithoutThe = name.replace(/^The\s+/i, '');
+          if (tarotCardsData[nameWithoutThe]) {
+            return { name: nameWithoutThe, orientation };
+          }
+          
+          // Try with "The" prefix for Major Arcana
+          const nameWithThe = `The ${nameWithoutThe}`;
+          if (tarotCardsData[nameWithThe]) {
+            return { name: nameWithThe, orientation };
+          }
+          
           return null;
         }).filter(c => c !== null);
 

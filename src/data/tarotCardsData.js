@@ -110,7 +110,7 @@ export const tarotCardsData = {
     sentiment: "Fulfilled",
     thematicKeywords: ["completion", "fulfillment", "success", "harmony", "achievement"]
   },
-  // Minor Arcana - Cups (sample)
+  // Minor Arcana - Cups
   "Ace of Cups": {
     meaning: "New love, emotional awakening, creative inspiration",
     sentiment: "Loving",
@@ -126,7 +126,63 @@ export const tarotCardsData = {
     sentiment: "Celebratory",
     thematicKeywords: ["friendship", "community", "celebration", "joy", "creativity"]
   },
-  // Minor Arcana - Wands (sample)
+  "Four of Cups": {
+    meaning: "Apathy, contemplation, disconnectedness, reevaluation",
+    sentiment: "Contemplative",
+    thematicKeywords: ["apathy", "contemplation", "introspection", "dissatisfaction", "meditation"]
+  },
+  "Five of Cups": {
+    meaning: "Loss, grief, disappointment, recovery",
+    sentiment: "Sorrowful",
+    thematicKeywords: ["loss", "grief", "disappointment", "regret", "recovery"]
+  },
+  "Six of Cups": {
+    meaning: "Nostalgia, childhood memories, innocence, reunion",
+    sentiment: "Nostalgic",
+    thematicKeywords: ["nostalgia", "memories", "childhood", "innocence", "past"]
+  },
+  "Seven of Cups": {
+    meaning: "Choices, illusion, wishful thinking, fantasy",
+    sentiment: "Dreamy",
+    thematicKeywords: ["choices", "illusion", "dreams", "fantasy", "confusion"]
+  },
+  "Eight of Cups": {
+    meaning: "Abandonment, walking away, seeking deeper meaning",
+    sentiment: "Seeking",
+    thematicKeywords: ["abandonment", "searching", "journey", "spiritual quest", "leaving"]
+  },
+  "Nine of Cups": {
+    meaning: "Contentment, satisfaction, wish fulfillment",
+    sentiment: "Satisfied",
+    thematicKeywords: ["satisfaction", "contentment", "wishes", "fulfillment", "happiness"]
+  },
+  "Ten of Cups": {
+    meaning: "Happiness, harmony, family, emotional fulfillment",
+    sentiment: "Joyful",
+    thematicKeywords: ["happiness", "family", "harmony", "fulfillment", "emotional completion"]
+  },
+  "Page of Cups": {
+    meaning: "Creative messenger, emotional beginning, intuitive",
+    sentiment: "Creative",
+    thematicKeywords: ["creativity", "emotion", "intuition", "messages", "new feelings"]
+  },
+  "Knight of Cups": {
+    meaning: "Romance, charm, following the heart, idealism",
+    sentiment: "Romantic",
+    thematicKeywords: ["romance", "charm", "idealism", "following heart", "emotion"]
+  },
+  "Queen of Cups": {
+    meaning: "Compassion, intuition, emotional security, empathy",
+    sentiment: "Compassionate",
+    thematicKeywords: ["compassion", "intuition", "empathy", "emotional wisdom", "nurturing"]
+  },
+  "King of Cups": {
+    meaning: "Emotional control, generosity, wisdom, diplomacy",
+    sentiment: "Wise",
+    thematicKeywords: ["emotional control", "wisdom", "generosity", "diplomacy", "mature emotion"]
+  },
+  
+  // Minor Arcana - Wands
   "Ace of Wands": {
     meaning: "Creative energy, inspiration, new opportunities",
     sentiment: "Energetic",
@@ -137,7 +193,68 @@ export const tarotCardsData = {
     sentiment: "Ambitious",
     thematicKeywords: ["planning", "ambition", "decisions", "future", "control"]
   },
-  // Minor Arcana - Swords (sample)
+  "Three of Wands": {
+    meaning: "Expansion, foresight, overseas opportunities",
+    sentiment: "Expansive",
+    thematicKeywords: ["expansion", "foresight", "opportunities", "leadership", "growth"]
+  },
+  "Four of Wands": {
+    meaning: "Celebration, harmony, homecoming, achievement",
+    sentiment: "Celebratory",
+    thematicKeywords: ["celebration", "harmony", "home", "achievement", "stability"]
+  },
+  "Five of Wands": {
+    meaning: "Competition, conflict, struggle, disagreement",
+    sentiment: "Competitive",
+    thematicKeywords: ["competition", "conflict", "struggle", "disagreement", "challenge"]
+  },
+  "Six of Wands": {
+    meaning: "Victory, success, public recognition, pride",
+    sentiment: "Victorious",
+    thematicKeywords: ["victory", "success", "recognition", "pride", "achievement"]
+  },
+  "Seven of Wands": {
+    meaning: "Challenge, competition, perseverance, defending beliefs",
+    sentiment: "Defensive",
+    thematicKeywords: ["challenge", "perseverance", "defense", "competition", "standing ground"]
+  },
+  "Eight of Wands": {
+    meaning: "Speed, rapid action, movement, quick decisions",
+    sentiment: "Swift",
+    thematicKeywords: ["speed", "action", "movement", "communication", "swift change"]
+  },
+  "Nine of Wands": {
+    meaning: "Resilience, persistence, last stand, boundaries",
+    sentiment: "Resilient",
+    thematicKeywords: ["resilience", "persistence", "boundaries", "strength", "final push"]
+  },
+  "Ten of Wands": {
+    meaning: "Burden, responsibility, hard work, accomplishment",
+    sentiment: "Burdened",
+    thematicKeywords: ["burden", "responsibility", "hard work", "accomplishment", "overload"]
+  },
+  "Page of Wands": {
+    meaning: "Enthusiasm, exploration, discovery, free spirit",
+    sentiment: "Enthusiastic",
+    thematicKeywords: ["enthusiasm", "exploration", "discovery", "adventure", "curiosity"]
+  },
+  "Knight of Wands": {
+    meaning: "Action, adventure, fearlessness, impulsiveness",
+    sentiment: "Adventurous",
+    thematicKeywords: ["action", "adventure", "fearless", "impulsive", "energy"]
+  },
+  "Queen of Wands": {
+    meaning: "Confidence, determination, social butterfly, warmth",
+    sentiment: "Confident",
+    thematicKeywords: ["confidence", "determination", "warmth", "social", "leadership"]
+  },
+  "King of Wands": {
+    meaning: "Leadership, vision, honor, big picture thinking",
+    sentiment: "Authoritative",
+    thematicKeywords: ["leadership", "vision", "honor", "big picture", "entrepreneurial"]
+  },
+  
+  // Minor Arcana - Swords
   "Ace of Swords": {
     meaning: "Mental clarity, breakthrough, new ideas",
     sentiment: "Clear",
@@ -148,7 +265,68 @@ export const tarotCardsData = {
     sentiment: "Conflicted",
     thematicKeywords: ["decisions", "conflict", "balance", "choices", "stalemate"]
   },
-  // Minor Arcana - Pentacles (sample)
+  "Three of Swords": {
+    meaning: "Heartbreak, sorrow, grief, emotional pain",
+    sentiment: "Sorrowful",
+    thematicKeywords: ["heartbreak", "sorrow", "grief", "pain", "betrayal"]
+  },
+  "Four of Swords": {
+    meaning: "Rest, relaxation, meditation, contemplation",
+    sentiment: "Peaceful",
+    thematicKeywords: ["rest", "meditation", "peace", "contemplation", "recovery"]
+  },
+  "Five of Swords": {
+    meaning: "Conflict, defeat, winning at all costs, betrayal",
+    sentiment: "Defeated",
+    thematicKeywords: ["conflict", "defeat", "betrayal", "winning", "discord"]
+  },
+  "Six of Swords": {
+    meaning: "Transition, moving on, seeking mental peace",
+    sentiment: "Transitional",
+    thematicKeywords: ["transition", "moving on", "peace", "journey", "recovery"]
+  },
+  "Seven of Swords": {
+    meaning: "Deception, trickery, getting away with something",
+    sentiment: "Deceptive",
+    thematicKeywords: ["deception", "stealth", "strategy", "cunning", "avoidance"]
+  },
+  "Eight of Swords": {
+    meaning: "Restriction, imprisonment, victim mentality",
+    sentiment: "Restricted",
+    thematicKeywords: ["restriction", "imprisonment", "victim", "limitation", "fear"]
+  },
+  "Nine of Swords": {
+    meaning: "Anxiety, worry, fear, nightmares, despair",
+    sentiment: "Anxious",
+    thematicKeywords: ["anxiety", "worry", "fear", "nightmares", "mental anguish"]
+  },
+  "Ten of Swords": {
+    meaning: "Painful endings, betrayal, collapse, rock bottom",
+    sentiment: "Painful",
+    thematicKeywords: ["endings", "betrayal", "collapse", "rock bottom", "painful transformation"]
+  },
+  "Page of Swords": {
+    meaning: "Curiosity, restlessness, mental energy, vigilance",
+    sentiment: "Curious",
+    thematicKeywords: ["curiosity", "mental energy", "vigilance", "communication", "learning"]
+  },
+  "Knight of Swords": {
+    meaning: "Ambition, drive, determination, fast thinking",
+    sentiment: "Driven",
+    thematicKeywords: ["ambition", "drive", "speed", "determination", "action"]
+  },
+  "Queen of Swords": {
+    meaning: "Independence, unbiased judgment, clear thinking",
+    sentiment: "Independent",
+    thematicKeywords: ["independence", "judgment", "clarity", "truth", "objectivity"]
+  },
+  "King of Swords": {
+    meaning: "Mental clarity, intellectual power, authority, truth",
+    sentiment: "Authoritative",
+    thematicKeywords: ["mental clarity", "authority", "truth", "intellectual power", "logic"]
+  },
+  
+  // Minor Arcana - Pentacles
   "Ace of Pentacles": {
     meaning: "New financial opportunity, manifestation, prosperity",
     sentiment: "Prosperous",
@@ -158,5 +336,65 @@ export const tarotCardsData = {
     meaning: "Balance, priorities, time management, juggling",
     sentiment: "Adaptable",
     thematicKeywords: ["balance", "adaptability", "priorities", "flexibility", "multitasking"]
+  },
+  "Three of Pentacles": {
+    meaning: "Teamwork, collaboration, learning, implementation",
+    sentiment: "Collaborative",
+    thematicKeywords: ["teamwork", "collaboration", "learning", "building", "skill"]
+  },
+  "Four of Pentacles": {
+    meaning: "Control, stability, security, possession",
+    sentiment: "Controlling",
+    thematicKeywords: ["control", "security", "possession", "saving", "stability"]
+  },
+  "Five of Pentacles": {
+    meaning: "Financial loss, poverty, lack mindset, isolation",
+    sentiment: "Lacking",
+    thematicKeywords: ["loss", "poverty", "lack", "hardship", "spiritual poverty"]
+  },
+  "Six of Pentacles": {
+    meaning: "Generosity, charity, sharing wealth, reciprocity",
+    sentiment: "Generous",
+    thematicKeywords: ["generosity", "charity", "sharing", "reciprocity", "fairness"]
+  },
+  "Seven of Pentacles": {
+    meaning: "Assessment, hard work, perseverance, investment",
+    sentiment: "Patient",
+    thematicKeywords: ["assessment", "patience", "investment", "hard work", "perseverance"]
+  },
+  "Eight of Pentacles": {
+    meaning: "Apprenticeship, repetitive tasks, skill development",
+    sentiment: "Dedicated",
+    thematicKeywords: ["skill", "craftsmanship", "dedication", "learning", "mastery"]
+  },
+  "Nine of Pentacles": {
+    meaning: "Abundance, luxury, self-reliance, financial independence",
+    sentiment: "Abundant",
+    thematicKeywords: ["abundance", "luxury", "independence", "success", "self-reliance"]
+  },
+  "Ten of Pentacles": {
+    meaning: "Wealth, financial security, family, legacy",
+    sentiment: "Secure",
+    thematicKeywords: ["wealth", "security", "family", "legacy", "inheritance"]
+  },
+  "Page of Pentacles": {
+    meaning: "Manifestation, financial opportunity, skill development",
+    sentiment: "Studious",
+    thematicKeywords: ["opportunity", "study", "manifestation", "practical", "learning"]
+  },
+  "Knight of Pentacles": {
+    meaning: "Efficiency, routine, conservatism, hard work",
+    sentiment: "Methodical",
+    thematicKeywords: ["efficiency", "routine", "hard work", "reliability", "persistence"]
+  },
+  "Queen of Pentacles": {
+    meaning: "Nurturing, practical, providing, down-to-earth",
+    sentiment: "Nurturing",
+    thematicKeywords: ["nurturing", "practical", "generous", "down-to-earth", "resourceful"]
+  },
+  "King of Pentacles": {
+    meaning: "Financial success, security, discipline, abundance",
+    sentiment: "Successful",
+    thematicKeywords: ["success", "abundance", "security", "discipline", "generosity"]
   }
 };
