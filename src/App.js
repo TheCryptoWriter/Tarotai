@@ -485,7 +485,7 @@ Make the reading personal, insightful, and encouraging while being honest about 
           {userQuestion && (
             <div style={{ backgroundColor: '#f0f8ff', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
               <h3>Your Question:</h3>
-              <p style={{ fontStyle: 'italic' }}>"</p>
+              <p style={{ fontStyle: 'italic' }}>"{userQuestion}"</p>
             </div>
           )}
           
