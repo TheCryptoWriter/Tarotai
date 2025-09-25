@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { initializeApp } from 'firebase/app';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
+import { getFirestore, collection, addDoc, query, where, orderBy, getDocs } from 'firebase/firestore';
 import { tarotCardsData } from './data/tarotCardsData';
 import { tarotPatternsData } from './data/tarotPatternsData';
 import './App.css';
@@ -41,6 +44,90 @@ function App() {
   const [modalMessage, setModalMessage] = useState('');
   const [showCardDetailModal, setShowCardDetailModal] = useState(false);
   const [cardDetail, setCardDetail] = useState(null);
+  const [userQuestion, setUserQuestion] = useState('');
+  const [aiInterpretation, setAiInterpretation] = useState('');
+  const [generatingInterpretation, setGeneratingInterpretation] = useState(false);
+  const [user, setUser] = useState(null);
+  const [readingsHistory, setReadingsHistory] = useState([]);
+  const [showHistory, setShowHistory] = useState(false);
+  
+  // Firebase configuration
+  const firebaseConfig = {
+    apiKey: process.env.VITE_FIREBASE_API_KEY || process.env.REACT_APP_FIREBASE_API_KEY,
+    authDomain: `${process.env.VITE_FIREBASE_PROJECT_ID || process.env.REACT_APP_FIREBASE_PROJECT_ID}.firebaseapp.com`,
+    projectId: process.env.VITE_FIREBASE_PROJECT_ID || process.env.REACT_APP_FIREBASE_PROJECT_ID,
+    storageBucket: `${process.env.VITE_FIREBASE_PROJECT_ID || process.env.REACT_APP_FIREBASE_PROJECT_ID}.firebasestorage.app`,
+    appId: process.env.VITE_FIREBASE_APP_ID || process.env.REACT_APP_FIREBASE_APP_ID,
+  };
+  
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Firebase authentication and initialization
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setUser(user);
+        loadReadingsHistory(user.uid);
+      } else {
+        // Sign in anonymously for guest users
+        signInAnonymously(auth).catch(console.error);
+      }
+    });
+    
+    return () => unsubscribe();
+  }, [auth]);
+  
+  // Load readings history from Firestore
+  const loadReadingsHistory = async (userId) => {
+    try {
+      const q = query(
+        collection(db, 'readings'),
+        where('userId', '==', userId),
+        orderBy('timestamp', 'desc')
+      );
+      const querySnapshot = await getDocs(q);
+      const readings = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        timestamp: doc.data().timestamp?.toDate()
+      }));
+      setReadingsHistory(readings);
+    } catch (error) {
+      console.error('Error loading readings history:', error);
+    }
+  };
+  
+  // Save reading to Firestore
+  const saveReading = async () => {
+    if (!user || !selectedPattern || !identifiedCards.length) {
+      showMessage('Unable to save reading at this time.');
+      return;
+    }
+    
+    try {
+      const readingData = {
+        userId: user.uid,
+        timestamp: new Date(),
+        question: userQuestion,
+        cards: identifiedCards,
+        pattern: {
+          name: selectedPattern.name,
+          description: selectedPattern.description
+        },
+        interpretation: aiInterpretation
+      };
+      
+      await addDoc(collection(db, 'readings'), readingData);
+      showMessage('Reading saved successfully!');
+      loadReadingsHistory(user.uid);
+    } catch (error) {
+      console.error('Error saving reading:', error);
+      showMessage('Error saving reading. Please try again.');
+    }
+  };
 
   const showMessage = (message) => {
     setModalMessage(message);
@@ -76,6 +163,65 @@ function App() {
       reader.onerror = error => reject(error);
       reader.readAsDataURL(file);
     });
+  };
+
+  // Generate AI-driven interpretation for the selected spread
+  const generateSpreadInterpretation = async (cards, pattern, question) => {
+    setGeneratingInterpretation(true);
+    try {
+      const cardDescriptions = cards.map(card => {
+        const cardData = tarotCardsData[card.name];
+        return `${card.name} (${card.orientation}): ${cardData?.meaning || 'Unknown meaning'}`;
+      }).join(', ');
+
+      const questionContext = question ? `The user's question is: "${question}". ` : '';
+      const spreadContext = pattern ? `This is a ${pattern.name} spread: ${pattern.description}. ` : '';
+      
+      const interpretationPrompt = `${questionContext}${spreadContext}The cards drawn are: ${cardDescriptions}. 
+
+Provide a comprehensive, personalized tarot reading interpretation that:
+1. Addresses the user's question (if provided)
+2. Explains how the cards work together in this spread
+3. Offers meaningful guidance and insights
+4. Considers the card orientations and their significance
+5. Provides actionable advice
+
+Make the reading personal, insightful, and encouraging while being honest about any challenges revealed.`;
+
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [{ text: interpretationPrompt }]
+        }]
+      };
+
+      const apiKey = process.env.REACT_APP_GEMINI_API_KEY || process.env.GEMINI_API_KEY || "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to generate interpretation: ${response.status}`);
+      }
+
+      const result = await response.json();
+      const interpretation = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (interpretation) {
+        setAiInterpretation(interpretation);
+      } else {
+        setAiInterpretation('Unable to generate interpretation at this time.');
+      }
+    } catch (err) {
+      console.error('Error generating interpretation:', err);
+      setAiInterpretation('Error generating interpretation. Please try again.');
+    } finally {
+      setGeneratingInterpretation(false);
+    }
   };
 
   const identifyTarotCard = async () => {
@@ -228,9 +374,12 @@ function App() {
   };
 
   // Handle selecting a spread pattern
-  const handleSelectPattern = (pattern) => {
+  const handleSelectPattern = async (pattern) => {
     setSelectedPattern(pattern);
     setCurrentStep('spread_display');
+    
+    // Generate AI interpretation when spread is selected
+    await generateSpreadInterpretation(identifiedCards, pattern, userQuestion);
   };
 
   // Handle clicking a card to show details
@@ -263,6 +412,8 @@ function App() {
     setMatchedPatterns([]);
     setSelectedPattern(null);
     setError('');
+    setUserQuestion('');
+    setAiInterpretation('');
     setCurrentStep('upload');
     closeCardDetailModal();
   };
@@ -274,8 +425,32 @@ function App() {
       {/* Step 1: Upload */}
       {currentStep === 'upload' && (
         <div>
-          <input type="file" accept="image/*" onChange={handleImageChange} />
-          {imagePreviewUrl && <img src={imagePreviewUrl} alt="Preview" style={{ maxWidth: '300px' }} />}
+          <div style={{ marginBottom: '20px' }}>
+            <label htmlFor="question" style={{ display: 'block', marginBottom: '10px', fontWeight: 'bold' }}>
+              What question would you like guidance on? (Optional)
+            </label>
+            <textarea
+              id="question"
+              value={userQuestion}
+              onChange={(e) => setUserQuestion(e.target.value)}
+              placeholder="e.g., What should I focus on in my career? How can I improve my relationship?"
+              style={{
+                width: '100%',
+                minHeight: '80px',
+                padding: '10px',
+                border: '1px solid #ccc',
+                borderRadius: '5px',
+                fontSize: '16px'
+              }}
+            />
+          </div>
+          <div style={{ marginBottom: '20px' }}>
+            <label htmlFor="file-upload" style={{ display: 'block', marginBottom: '10px', fontWeight: 'bold' }}>
+              Upload your tarot card image:
+            </label>
+            <input id="file-upload" type="file" accept="image/*" onChange={handleImageChange} />
+          </div>
+          {imagePreviewUrl && <img src={imagePreviewUrl} alt="Preview" style={{ maxWidth: '300px', marginBottom: '20px' }} />}
           <button onClick={identifyTarotCard} disabled={loading || !selectedImage}>
             {loading ? 'Analyzing...' : 'Identify Cards'}
           </button>
@@ -305,16 +480,62 @@ function App() {
         <div>
           <h2>{selectedPattern.name}</h2>
           <p>{selectedPattern.description}</p>
-          <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
+          
+          {userQuestion && (
+            <div style={{ backgroundColor: '#f0f8ff', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
+              <h3>Your Question:</h3>
+              <p style={{ fontStyle: 'italic' }}>"</p>
+            </div>
+          )}
+          
+          <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', marginBottom: '20px' }}>
             {identifiedCards.map((card, index) => (
-              <div key={index} onClick={() => handleCardClick(card)} style={{ border: '1px solid #ccc', padding: '10px', cursor: 'pointer', width: '150px' }}>
-                <h3>{card.name}</h3>
-                <p>Orientation: {card.orientation}</p>
-                <p>Sentiment: {tarotCardsData[card.name]?.sentiment}</p>
+              <div key={index} onClick={() => handleCardClick(card)} style={{ 
+                border: '1px solid #ccc', 
+                padding: '15px', 
+                cursor: 'pointer', 
+                width: '180px',
+                borderRadius: '8px',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                transition: 'transform 0.2s',
+                ':hover': { transform: 'scale(1.05)' }
+              }}>
+                <h3 style={{ margin: '0 0 10px 0', fontSize: '16px' }}>{card.name}</h3>
+                <p style={{ margin: '5px 0', fontSize: '14px' }}>Orientation: <strong>{card.orientation}</strong></p>
+                <p style={{ margin: '5px 0', fontSize: '14px' }}>Sentiment: <strong>{tarotCardsData[card.name]?.sentiment}</strong></p>
+                <p style={{ margin: '5px 0', fontSize: '12px', color: '#666' }}>Click for details</p>
               </div>
             ))}
           </div>
-          <button onClick={resetFlow}>New Reading</button>
+          
+          <div style={{ backgroundColor: '#f9f9f9', padding: '20px', borderRadius: '8px', marginBottom: '20px' }}>
+            <h3>AI-Generated Reading:</h3>
+            {generatingInterpretation ? (
+              <div style={{ textAlign: 'center', padding: '20px' }}>
+                <p>🔮 Generating your personalized reading...</p>
+                <div style={{ 
+                  width: '30px', 
+                  height: '30px', 
+                  border: '3px solid #f3f3f3',
+                  borderTop: '3px solid #4CAF50',
+                  borderRadius: '50%',
+                  animation: 'spin 1s linear infinite',
+                  margin: '10px auto'
+                }}></div>
+              </div>
+            ) : aiInterpretation ? (
+              <div style={{ lineHeight: '1.6', fontSize: '16px' }}>
+                <p>{aiInterpretation}</p>
+              </div>
+            ) : (
+              <p>Unable to generate interpretation at this time.</p>
+            )}
+          </div>
+          
+          <div style={{ textAlign: 'center' }}>
+            <button onClick={resetFlow} style={{ marginRight: '10px' }}>New Reading</button>
+            <button onClick={() => window.print()} style={{ backgroundColor: '#2196F3' }}>Save/Print Reading</button>
+          </div>
         </div>
       )}
 
