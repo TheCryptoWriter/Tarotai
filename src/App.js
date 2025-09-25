@@ -78,7 +78,8 @@ function App() {
     });
     
     return () => unsubscribe();
-  }, [auth]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   
   // Load readings history from Firestore
   const loadReadingsHistory = async (userId) => {
@@ -239,7 +240,7 @@ Make the reading personal, insightful, and encouraging while being honest about 
 
     try {
       const base64ImageData = await getImageBase64(selectedImage);
-      const prompt = "Identify the tarot card(s) in this image, including whether each is upright or reversed. If there are multiple, list them with their orientation (e.g., 'The Fool (Upright)', 'The Magician (Reversed)'). Provide only the card names and orientations, separated by commas if more than one. Do not provide any interpretations or extra text. Be precise with the card names and orientations.";
+      const prompt = "Identify the tarot card(s) in this image, including whether each is upright or reversed. Also identify their positions if this appears to be a specific spread layout (e.g., 'Past position: The Fool (Upright)', 'Present position: The Magician (Reversed)'). If you can't determine positions, just provide card names and orientations. Provide only the card names, orientations, and positions if identifiable, separated by commas if more than one. Do not provide any interpretations or extra text. Be precise with the card names and orientations.";
 
       const chatHistory = [];
       chatHistory.push({ role: "user", parts: [{ text: prompt }] });
@@ -534,7 +535,44 @@ Make the reading personal, insightful, and encouraging while being honest about 
           
           <div style={{ textAlign: 'center' }}>
             <button onClick={resetFlow} style={{ marginRight: '10px' }}>New Reading</button>
-            <button onClick={() => window.print()} style={{ backgroundColor: '#2196F3' }}>Save/Print Reading</button>
+            <button onClick={() => window.print()} style={{ backgroundColor: '#2196F3', marginRight: '10px' }}>Print Reading</button>
+            <button onClick={() => {
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = 800;
+              canvas.height = 600;
+              
+              // Create a simple visual representation
+              ctx.fillStyle = '#f0f8ff';
+              ctx.fillRect(0, 0, 800, 600);
+              ctx.fillStyle = '#333';
+              ctx.font = '24px Arial';
+              ctx.textAlign = 'center';
+              ctx.fillText(selectedPattern.name, 400, 50);
+              
+              // Draw cards
+              identifiedCards.forEach((card, index) => {
+                const x = 100 + (index % 3) * 200;
+                const y = 100 + Math.floor(index / 3) * 150;
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(x, y, 150, 100);
+                ctx.strokeStyle = '#333';
+                ctx.strokeRect(x, y, 150, 100);
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.fillText(card.name, x + 75, y + 30);
+                ctx.fillText(`(${card.orientation})`, x + 75, y + 50);
+              });
+              
+              // Download the canvas as image
+              const link = document.createElement('a');
+              link.download = `tarot-spread-${Date.now()}.png`;
+              link.href = canvas.toDataURL();
+              link.click();
+              showMessage('Spread image saved!');
+            }} style={{ backgroundColor: '#E91E63', marginRight: '10px' }}>Save as Image</button>
+            <button onClick={saveReading} style={{ backgroundColor: '#9C27B0' }}>Save to Journal</button>
+            <button onClick={() => setShowHistory(true)} style={{ backgroundColor: '#FF5722', marginLeft: '10px' }}>View History</button>
           </div>
         </div>
       )}
@@ -558,6 +596,58 @@ Make the reading personal, insightful, and encouraging while being honest about 
             <p><b>Sentiment:</b> {cardDetail.sentiment}</p>
             <p>{cardDetail.contextSentence}</p>
             <button onClick={closeCardDetailModal}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {/* Modal for readings history */}
+      {showHistory && (
+        <div className="modal">
+          <div className="modal-content" style={{ maxWidth: '800px', maxHeight: '80vh' }}>
+            <h3>Your Tarot Journal</h3>
+            <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+              {readingsHistory.length === 0 ? (
+                <p>No saved readings yet. Complete a reading and save it to start your journal!</p>
+              ) : (
+                readingsHistory.map((reading, index) => (
+                  <div key={reading.id} style={{ 
+                    border: '1px solid #ddd', 
+                    padding: '15px', 
+                    margin: '10px 0', 
+                    borderRadius: '8px',
+                    backgroundColor: '#f9f9f9'
+                  }}>
+                    <h4>{reading.pattern?.name || 'Unknown Spread'}</h4>
+                    <p><strong>Date:</strong> {reading.timestamp?.toLocaleDateString() || 'Unknown'}</p>
+                    {reading.question && (
+                      <p><strong>Question:</strong> "{reading.question}"</p>
+                    )}
+                    <p><strong>Cards:</strong> {reading.cards?.map(c => `${c.name} (${c.orientation})`).join(', ')}</p>
+                    {reading.interpretation && (
+                      <div style={{ marginTop: '10px' }}>
+                        <strong>Interpretation:</strong>
+                        <div style={{ 
+                          backgroundColor: 'white', 
+                          padding: '10px', 
+                          borderRadius: '5px', 
+                          marginTop: '5px',
+                          fontSize: '14px',
+                          lineHeight: '1.4'
+                        }}>
+                          {reading.interpretation.length > 300 
+                            ? `${reading.interpretation.substring(0, 300)}...` 
+                            : reading.interpretation
+                          }
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+            <div style={{ textAlign: 'center', marginTop: '15px' }}>
+              <button onClick={() => setShowHistory(false)}>Close</button>
+            </div>
           </div>
         </div>
       )}
